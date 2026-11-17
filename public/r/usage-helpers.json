@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "usage-helpers",
+  "type": "registry:lib",
+  "title": "Usage helpers",
+  "description": "Shared display types, Paddle usage balance input types, and quantity formatting for the usage-based billing components. No SDK dependency.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/new-york/blocks/usage-helpers/lib/usage-types.ts",
+      "content": "// Display data for the usage-based billing components. Map Paddle entities to\n// these with the `map*` helpers in each component's lib, or build them yourself.\n\nexport type UsageTone = \"default\" | \"warning\" | \"critical\"\n\n/** One usage balance, as shown by `UsageMeter`. */\nexport type UsageMeterData = {\n  /** The usage balance id, used as the React key. */\n  id?: string\n  /** The balance's name, e.g. \"AI credits\". */\n  name: string\n  /** Plural label for the quantity, e.g. \"credits\". */\n  unitName?: string\n  /** Everything the customer can still use, including top-ups. */\n  available: number\n  /** What's left of the plan's allowance this period. */\n  planRemaining: number\n  /** The plan's allowance this period. `0` hides the bar, e.g. for top-up-only balances. */\n  planAllowance: number\n}\n\nexport type UsageNotificationLevel = \"warning\" | \"critical\"\n\nexport type UsageNotificationData = {\n  /** Stable per balance and threshold, so a dismissal holds until the next threshold is crossed. */\n  id: string\n  level: UsageNotificationLevel\n  usageBalanceId: string\n  usageBalanceUnitId: string\n  usedPercent: number\n  used: number\n  remaining: number\n  allowance: number\n  unitName: string\n  title?: string\n  message?: string\n}\n\n// ---\n// Input shapes — minimal types matching the Paddle Node SDK / API response.\n// Field names use camelCase (Node SDK convention). Pass the SDK entities from\n// paddle.usageBalances.list() and paddle.usageBalanceUnits.get().\n// ---\n\n/** `total` includes top-ups; `subscription` is the part that comes from the plan. */\ntype PaddleUsageBalanceAmount = { total: string; subscription?: string | null }\n\nexport type PaddleUsageBalance = {\n  id: string\n  usageBalanceUnitId: string\n  balance: {\n    used: PaddleUsageBalanceAmount\n    remaining: PaddleUsageBalanceAmount\n    overage: { total: string; startedAt?: string | null }\n  }\n}\n\nexport type PaddleUsageBalanceUnit = {\n  name: string\n  unitName: string\n}\n",
+      "type": "registry:lib"
+    },
+    {
+      "path": "registry/new-york/blocks/usage-helpers/lib/usage-format.ts",
+      "content": "import type { UsageTone } from \"@/registry/new-york/blocks/usage-helpers/lib/usage-types\"\n\n/**\n * Formats a usage quantity. Usage is a count, not money, so there's no currency.\n *\n * @example\n * formatUsageCount(38000) // \"38,000\"\n * formatUsageCount(12.5) // \"12.5\"\n */\nexport function formatUsageCount(value: number, locale: string = \"en-US\"): string {\n  return new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value)\n}\n\n/** Paddle returns usage amounts as decimal strings. Missing or invalid values count as 0. */\nexport function parseUsageAmount(raw: string | null | undefined): number {\n  const n = Number(raw)\n  return Number.isFinite(n) ? n : 0\n}\n\n/** Percent of `allowance` used, from 0 to 100. */\nexport function usagePercent(used: number, allowance: number): number {\n  if (allowance <= 0) return 0\n  return Math.min(100, Math.max(0, (used / allowance) * 100))\n}\n\n/** Warning from 80% used, critical once the allowance is gone. */\nexport function usageTone(used: number, allowance: number): UsageTone {\n  if (allowance <= 0) return \"default\"\n  const percent = usagePercent(used, allowance)\n  return percent >= 100 ? \"critical\" : percent >= 80 ? \"warning\" : \"default\"\n}\n",
+      "type": "registry:lib"
+    }
+  ]
+}

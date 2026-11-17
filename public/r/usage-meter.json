@@ -1,0 +1,43 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "usage-meter",
+  "type": "registry:component",
+  "title": "Usage meter",
+  "description": "One usage balance: the amount available, percent of the plan used, a progress bar that turns amber then red, and what's left in the plan. Includes PaddleUsageMeter, which maps a Paddle usage balance and its unit.",
+  "dependencies": [],
+  "registryDependencies": [
+    "@paddle/usage-helpers",
+    "progress",
+    "skeleton"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/blocks/usage-meter/components/usage-meter.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { Progress } from \"@/registry/new-york/ui/progress\"\nimport { Skeleton } from \"@/registry/new-york/ui/skeleton\"\nimport { cn } from \"@/lib/utils\"\nimport type {\n  UsageMeterData,\n  UsageTone,\n} from \"@/registry/new-york/blocks/usage-helpers/lib/usage-types\"\nimport {\n  formatUsageCount,\n  usagePercent,\n  usageTone,\n} from \"@/registry/new-york/blocks/usage-helpers/lib/usage-format\"\n\nconst TONE_INDICATOR: Record<UsageTone, string> = {\n  default: \"[&_[data-slot=progress-indicator]]:bg-usage\",\n  warning: \"[&_[data-slot=progress-indicator]]:bg-warning\",\n  critical: \"[&_[data-slot=progress-indicator]]:bg-destructive\",\n}\n\nexport type UsageProgressProps = {\n  value: number\n  max: number\n  /** Defaults to warning from 80% and critical at 100%. */\n  tone?: UsageTone\n  label?: string\n  className?: string\n}\n\n/** A usage bar that turns amber, then red, as the allowance runs out. */\nexport function UsageProgress({\n  value,\n  max,\n  tone,\n  label = \"Usage\",\n  className,\n}: UsageProgressProps) {\n  return (\n    <Progress\n      value={usagePercent(value, max)}\n      aria-label={label}\n      className={cn(\"h-2 bg-muted\", TONE_INDICATOR[tone ?? usageTone(value, max)], className)}\n    />\n  )\n}\n\nexport type UsageMeterProps = {\n  /** `undefined` renders the loading skeleton. */\n  usage?: UsageMeterData\n  locale?: string\n  className?: string\n}\n\n/**\n * One usage balance: what's available, how much of the plan is used, and a bar.\n *\n * @example\n * <UsageMeter\n *   usage={{ name: \"AI credits\", unitName: \"credits\", available: 38000, planRemaining: 38000, planAllowance: 100000 }}\n * />\n */\nexport function UsageMeter({ usage, locale, className }: UsageMeterProps) {\n  if (!usage) return <UsageMeterSkeleton className={className} />\n\n  const { name, available, planRemaining, planAllowance } = usage\n  const hasPlan = planAllowance > 0\n  const planUsed = planAllowance - planRemaining\n  const format = (value: number) => formatUsageCount(value, locale)\n\n  return (\n    <div data-slot=\"usage-meter\" className={cn(\"grid gap-3 rounded-xl bg-muted/60 p-5\", className)}>\n      <div className=\"flex items-baseline justify-between gap-3\">\n        <div className=\"font-semibold\">{name}</div>\n        {hasPlan && (\n          <div className=\"text-sm text-muted-foreground tabular-nums\">\n            {Math.round(usagePercent(planUsed, planAllowance))}% of plan used\n          </div>\n        )}\n      </div>\n      <div className=\"flex items-baseline gap-2\">\n        <span className=\"text-3xl font-semibold tracking-tight tabular-nums\">\n          {format(available)}\n        </span>\n        <span className=\"text-muted-foreground\">available</span>\n      </div>\n      {hasPlan && (\n        <>\n          <UsageProgress value={planUsed} max={planAllowance} label={`${name} used`} />\n          <div className=\"text-sm text-muted-foreground tabular-nums\">\n            {format(planRemaining)} of {format(planAllowance)} left in plan\n          </div>\n        </>\n      )}\n    </div>\n  )\n}\n\nfunction UsageMeterSkeleton({ className }: { className?: string }) {\n  return (\n    <div className={cn(\"grid gap-3 rounded-xl bg-muted/60 p-5\", className)}>\n      <div className=\"flex justify-between gap-3\">\n        <Skeleton className=\"h-5 w-24\" />\n        <Skeleton className=\"h-4 w-28\" />\n      </div>\n      <Skeleton className=\"h-9 w-40\" />\n      <Skeleton className=\"h-2 w-full\" />\n      <Skeleton className=\"h-4 w-44\" />\n    </div>\n  )\n}\n",
+      "type": "registry:component"
+    },
+    {
+      "path": "registry/new-york/blocks/usage-meter/components/paddle-usage-meter.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { mapUsageBalanceToMeterData } from \"@/registry/new-york/blocks/usage-meter/lib/usage-meter-utils\"\nimport type {\n  PaddleUsageBalance,\n  PaddleUsageBalanceUnit,\n} from \"@/registry/new-york/blocks/usage-helpers/lib/usage-types\"\nimport { UsageMeter, type UsageMeterProps } from \"./usage-meter\"\n\nexport type PaddleUsageMeterProps = {\n  /** From `paddle.usageBalances.list({ customerId })` */\n  usageBalance: PaddleUsageBalance\n  /** From `paddle.usageBalanceUnits.get(usageBalance.usageBalanceUnitId)`, for the name and unit label. */\n  usageBalanceUnit?: PaddleUsageBalanceUnit | null\n} & Omit<UsageMeterProps, \"usage\">\n\n/**\n * Paddle-aware wrapper for `UsageMeter`.\n *\n * @example\n * <PaddleUsageMeter usageBalance={balance} usageBalanceUnit={unit} />\n */\nexport function PaddleUsageMeter({\n  usageBalance,\n  usageBalanceUnit,\n  ...uiProps\n}: PaddleUsageMeterProps) {\n  return (\n    <UsageMeter usage={mapUsageBalanceToMeterData(usageBalance, usageBalanceUnit)} {...uiProps} />\n  )\n}\n",
+      "type": "registry:component"
+    },
+    {
+      "path": "registry/new-york/blocks/usage-meter/lib/usage-meter-utils.ts",
+      "content": "import type {\n  PaddleUsageBalance,\n  PaddleUsageBalanceUnit,\n  UsageMeterData,\n} from \"@/registry/new-york/blocks/usage-helpers/lib/usage-types\"\nimport { parseUsageAmount } from \"@/registry/new-york/blocks/usage-helpers/lib/usage-format\"\n\n/**\n * Extracts the `UsageMeterData` display contract from a Paddle usage balance.\n *\n * `available` is the balance's `remaining.total`, which includes top-ups. The plan\n * figures use the `subscription` parts, so the bar shows the plan's allowance only.\n *\n * @param usageBalance - From `paddle.usageBalances.list({ customerId })`\n * @param usageBalanceUnit - From `paddle.usageBalanceUnits.get(usageBalance.usageBalanceUnitId)`,\n *   for the name and unit label\n *\n * @example\n * const balances = await paddle.usageBalances.list({ customerId }).next()\n * const unit = await paddle.usageBalanceUnits.get(balances[0].usageBalanceUnitId)\n * const meter = mapUsageBalanceToMeterData(balances[0], unit)\n */\nexport function mapUsageBalanceToMeterData(\n  usageBalance: PaddleUsageBalance,\n  usageBalanceUnit?: PaddleUsageBalanceUnit | null\n): UsageMeterData {\n  const { used, remaining } = usageBalance.balance\n  const planUsed = parseUsageAmount(used.subscription ?? used.total)\n  const planRemaining = parseUsageAmount(remaining.subscription ?? remaining.total)\n  return {\n    id: usageBalance.id,\n    name: usageBalanceUnit?.name ?? \"Usage\",\n    unitName: usageBalanceUnit?.unitName ?? \"units\",\n    available: parseUsageAmount(remaining.total),\n    planRemaining,\n    planAllowance: planUsed + planRemaining,\n  }\n}\n",
+      "type": "registry:lib"
+    }
+  ],
+  "cssVars": {
+    "light": {
+      "usage": "oklch(0.398 0.18 277)",
+      "warning": "oklch(0.769 0.163 70)",
+      "warning-foreground": "oklch(0.286 0.066 53)"
+    },
+    "dark": {
+      "usage": "oklch(0.62 0.17 277)",
+      "warning": "oklch(0.437 0.096 54)",
+      "warning-foreground": "oklch(0.94 0.034 82)"
+    }
+  },
+  "docs": "Fetch usage balances on your server with paddle.usageBalances.list({ customerId }) and each unit with paddle.usageBalanceUnits.get(). Needs an API key with usage_balance.read, so never call it from the browser. 'Available' is remaining.total, which includes top-ups; the bar and 'left in plan' use the subscription parts."
+}

@@ -1,0 +1,61 @@
+// Display data for the usage-based billing components. Map Paddle entities to
+// these with the `map*` helpers in each component's lib, or build them yourself.
+
+export type UsageTone = "default" | "warning" | "critical"
+
+/** One usage balance, as shown by `UsageMeter`. */
+export type UsageMeterData = {
+  /** The usage balance id, used as the React key. */
+  id?: string
+  /** The balance's name, e.g. "AI credits". */
+  name: string
+  /** Plural label for the quantity, e.g. "credits". */
+  unitName?: string
+  /** Everything the customer can still use, including top-ups. */
+  available: number
+  /** What's left of the plan's allowance this period. */
+  planRemaining: number
+  /** The plan's allowance this period. `0` hides the bar, e.g. for top-up-only balances. */
+  planAllowance: number
+}
+
+export type UsageNotificationLevel = "warning" | "critical"
+
+export type UsageNotificationData = {
+  /** Stable per balance and threshold, so a dismissal holds until the next threshold is crossed. */
+  id: string
+  level: UsageNotificationLevel
+  usageBalanceId: string
+  usageBalanceUnitId: string
+  usedPercent: number
+  used: number
+  remaining: number
+  allowance: number
+  unitName: string
+  title?: string
+  message?: string
+}
+
+// ---
+// Input shapes — minimal types matching the Paddle Node SDK / API response.
+// Field names use camelCase (Node SDK convention). Pass the SDK entities from
+// paddle.usageBalances.list() and paddle.usageBalanceUnits.get().
+// ---
+
+/** `total` includes top-ups; `subscription` is the part that comes from the plan. */
+type PaddleUsageBalanceAmount = { total: string; subscription?: string | null }
+
+export type PaddleUsageBalance = {
+  id: string
+  usageBalanceUnitId: string
+  balance: {
+    used: PaddleUsageBalanceAmount
+    remaining: PaddleUsageBalanceAmount
+    overage: { total: string; startedAt?: string | null }
+  }
+}
+
+export type PaddleUsageBalanceUnit = {
+  name: string
+  unitName: string
+}
