@@ -1,4 +1,5 @@
 import type { Environments } from "@/registry/new-york/blocks/paddle-client/lib/paddle-sdk-types"
+import { useHydrated } from "@/app/theme"
 
 export function Example({
   title,
@@ -15,9 +16,13 @@ export function Example({
         <h2 className="font-medium">{title}</h2>
         {description && <p className="text-sm text-brand-muted">{description}</p>}
       </div>
-      {/* Stage uses the registry tokens so components render as consumers will see them. */}
-      <div className="preview-stage rounded-2xl border border-brand-line p-6 text-foreground sm:p-8">
-        {children}
+      {/* Frame mirrors the docs demo frame (paddle-ui-demos/_layout.tsx). The stage inside
+          uses the registry tokens so components render as consumers will see them. */}
+      <div className="overflow-hidden rounded-lg border border-brand-line">
+        <div className="border-b border-brand-line bg-brand-subtle/30 px-4 py-2 text-xs font-medium uppercase tracking-wide text-brand-muted">
+          Preview
+        </div>
+        <div className="preview-stage p-6 text-foreground">{children}</div>
       </div>
     </section>
   )
@@ -47,12 +52,15 @@ export const paddleEnv = {
 }
 
 export function RequiresPaddle({ children }: { children: React.ReactNode }) {
+  const hydrated = useHydrated()
   const missing = [
     !paddleEnv.clientToken && "NEXT_PUBLIC_PADDLE_CLIENT_TOKEN",
     paddleEnv.priceIds.length === 0 && "NEXT_PUBLIC_PREVIEW_PRICE_IDS",
   ].filter(Boolean)
 
-  if (missing.length === 0) return <>{children}</>
+  // Paddle checkout reads `theme` once when it opens; mounting during hydration would
+  // open it in light mode and then reopen it in dark.
+  if (missing.length === 0) return hydrated ? <>{children}</> : null
 
   return (
     <div className="rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm">
