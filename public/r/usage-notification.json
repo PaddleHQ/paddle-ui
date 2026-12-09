@@ -40,5 +40,8 @@
       "warning-foreground": "oklch(0.94 0.034 82)"
     }
   },
-  "docs": "PaddleUsageNotification shows the highest threshold the balance has crossed (default 80, 95 and 100 percent used) and nothing below them. It's stateless: track dismissals yourself by notification id (stable per balance and threshold), so a dismissed notification stays hidden until the next threshold. Render it once, near the root of the layout."
+  "docs": "PaddleUsageNotification shows the highest threshold the balance has crossed (default 80, 95 and 100 percent used) and nothing below them. It's stateless: track dismissals yourself by notification id (stable per balance and threshold), so a dismissed notification stays hidden until the next threshold. Render it once, near the root of the layout.",
+  "categories": [
+    "usage-based-billing"
+  ]
 }

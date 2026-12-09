@@ -28,6 +28,16 @@ function utcDay(date: Date): number {
   return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())
 }
 
+/** Whole calendar days from `now` to `isoString`, in UTC. Negative once the date has passed. */
+function daysUntil(isoString: string, now: Date): number {
+  return Math.round((utcDay(new Date(isoString)) - utcDay(now)) / DAY_MS)
+}
+
+function withRelativeDay(label: string, days: number, locale: string): string {
+  const relative = new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(days, "day")
+  return `${label} · ${relative}`
+}
+
 /**
  * "Renews Nov 1, 2026 · in 24 days". The relative part is left out once the date has passed.
  *
@@ -39,9 +49,23 @@ export function formatRenewal(
   locale: string = "en-US",
   now: Date = new Date()
 ): string {
-  const days = Math.round((utcDay(new Date(isoString)) - utcDay(now)) / DAY_MS)
-  const date = `Renews ${formatDate(isoString, locale)}`
-  if (days < 0) return date
-  const relative = new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(days, "day")
-  return `${date} · ${relative}`
+  const days = daysUntil(isoString, now)
+  const label = `Renews ${formatDate(isoString, locale)}`
+  return days < 0 ? label : withRelativeDay(label, days, locale)
+}
+
+/**
+ * "Expires Dec 1, 2026 · in 54 days", or "Expired Dec 1, 2026" once the date has passed.
+ *
+ * @example
+ * formatExpiry("2026-12-01T00:00:00Z", "en-GB", new Date("2026-10-08")) // "Expires 1 Dec 2026 · in 54 days"
+ */
+export function formatExpiry(
+  isoString: string,
+  locale: string = "en-US",
+  now: Date = new Date()
+): string {
+  const days = daysUntil(isoString, now)
+  const date = formatDate(isoString, locale)
+  return days < 0 ? `Expired ${date}` : withRelativeDay(`Expires ${date}`, days, locale)
 }

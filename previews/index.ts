@@ -11,6 +11,11 @@ import * as pricingSelectCards from "./pricing-select-cards"
 import * as subscriptionAlert from "./subscription-alert"
 import * as subscriptionPaymentCard from "./subscription-payment-card"
 import * as subscriptionStatusCard from "./subscription-status-card"
+import * as usageBalanceCard from "./usage-balance-card"
+import * as usageBalanceOverview from "./usage-balance-overview"
+import * as usageBalanceSources from "./usage-balance-sources"
+import * as usageMeter from "./usage-meter"
+import * as usageNotification from "./usage-notification"
 
 type PreviewModule = { default: ComponentType; Thumbnail?: ComponentType }
 
@@ -43,4 +48,9 @@ export const previews: Record<string, PreviewEntry> = {
   "subscription-alert": entry(subscriptionAlert, 0.55),
   "subscription-payment-card": entry(subscriptionPaymentCard, 0.6),
   "subscription-status-card": entry(subscriptionStatusCard, 0.5),
+  "usage-balance-card": entry(usageBalanceCard, 0.55),
+  "usage-balance-overview": entry(usageBalanceOverview, 0.45),
+  "usage-balance-sources": entry(usageBalanceSources, 0.55),
+  "usage-meter": entry(usageMeter, 0.7),
+  "usage-notification": entry(usageNotification, 0.6),
 }

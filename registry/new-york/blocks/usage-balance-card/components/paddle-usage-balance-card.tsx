@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { mapUsageBalanceToMeterData } from "@/registry/new-york/blocks/usage-meter/lib/usage-meter-utils"
-import { getUsageRenewalDate } from "@/registry/new-york/blocks/usage-balance-card/lib/usage-balance-card-utils"
+import { getUsageRenewalDate } from "@/registry/new-york/blocks/usage-helpers/lib/usage-dates"
 import type {
   PaddleUsageBalance,
   PaddleUsageBalanceUnit,

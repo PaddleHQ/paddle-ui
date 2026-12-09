@@ -23,7 +23,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ name: 
           href="/"
           className="font-brand-mono text-xs uppercase tracking-widest text-brand-muted transition-colors hover:text-brand-ink"
         >
-          ← Components{item.categories?.[0] && ` / ${item.categories[0]}`}
+          ← Components{item.categories?.[0] && ` / ${item.categories[0].replaceAll("-", " ")}`}
         </Link>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{item.title}</h1>

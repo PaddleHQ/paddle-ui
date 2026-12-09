@@ -16,7 +16,7 @@ import { Skeleton } from "@/registry/new-york/ui/skeleton"
 import { cn } from "@/lib/utils"
 import type { UsageMeterData } from "@/registry/new-york/blocks/usage-helpers/lib/usage-types"
 import { UsageMeter } from "@/registry/new-york/blocks/usage-meter/components/usage-meter"
-import { formatRenewal } from "@/registry/new-york/blocks/usage-balance-card/lib/usage-balance-card-utils"
+import { formatRenewal } from "@/registry/new-york/blocks/usage-helpers/lib/usage-dates"
 
 export type UsageBalanceCardProps = {
   /** One meter per balance. `undefined` renders the loading skeleton; `[]` shows `emptyMessage`. */
@@ -44,6 +44,8 @@ export type UsageBalanceCardProps = {
   onRetry?: () => void
   /** BCP 47 locale for numbers and dates. Defaults to "en-US" so server and client match. */
   locale?: string
+  /** Extra content under the actions, e.g. `UsageBalanceSources`. */
+  children?: React.ReactNode
   className?: string
 }
 
@@ -73,17 +75,19 @@ export function UsageBalanceCard({
   message,
   onRetry,
   locale,
+  children,
   className,
 }: UsageBalanceCardProps) {
   const loading = balances === undefined && message === undefined
   const shownMessage = message ?? (balances?.length === 0 ? emptyMessage : undefined)
-  const hasActions = !loading && shownMessage === undefined && (onChangePlan || onTopUp)
+  // Actions stay visible while loading, so the card doesn't jump when balances arrive.
+  const hasActions = shownMessage === undefined && (onChangePlan || onTopUp)
 
   return (
     <Card className={cn("gap-6", className)}>
       <CardHeader>
         <CardTitle className="text-xl">{title}</CardTitle>
-        {loading ? (
+        {loading && renewsAt === undefined ? (
           <Skeleton className="h-4 w-48" />
         ) : (
           renewsAt && (
@@ -120,7 +124,7 @@ export function UsageBalanceCard({
             )}
           </div>
         ) : loading ? (
-          <UsageMeter />
+          <Skeleton className="h-24 w-full rounded-xl" />
         ) : (
           balances?.map((usage, i) => (
             <UsageMeter key={usage.id ?? i} usage={usage} locale={locale} />
@@ -141,6 +145,8 @@ export function UsageBalanceCard({
           {onTopUp && <PendingButton onClick={onTopUp} pending={topUpPending} label={topUpLabel} />}
         </CardFooter>
       )}
+
+      {children && <CardContent>{children}</CardContent>}
     </Card>
   )
 }

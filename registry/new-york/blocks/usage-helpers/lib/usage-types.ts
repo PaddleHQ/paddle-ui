@@ -19,6 +19,29 @@ export type UsageMeterData = {
   planAllowance: number
 }
 
+/** Where part of a usage balance comes from. */
+export type UsageBalanceSourceKind = "plan" | "top-up"
+
+/** One part of a usage balance, as a row in `UsageBalanceSources`. */
+export type UsageBalanceSourceData = {
+  /** React key. Defaults to the balance name and source. */
+  id?: string
+  /** The balance's name, e.g. "AI credits". */
+  name: string
+  source: UsageBalanceSourceKind
+  /** What's left from this source. */
+  remaining: number
+  /** What this source started with, e.g. the plan's allowance. Shows "38,000 of 100,000" when set. */
+  total?: number
+  /** When this part resets. Set for the plan allowance. */
+  renewsAt?: string | null
+  /**
+   * When this part expires. Paddle doesn't return this for top-ups, so pass it from your own
+   * records. A top-up without either date shows as not expiring.
+   */
+  expiresAt?: string | null
+}
+
 export type UsageNotificationLevel = "warning" | "critical"
 
 export type UsageNotificationData = {
