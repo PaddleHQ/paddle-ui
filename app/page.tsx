@@ -87,7 +87,9 @@ export default function Home() {
         {[...groups].map(([category, groupItems]) => (
           <section key={category}>
             <h2 className="flex items-baseline gap-3 border-b border-brand-line pb-3">
-              <span className="text-xl font-semibold capitalize">{category}</span>
+              <span className="text-xl font-semibold capitalize">
+                {category.replaceAll("-", " ")}
+              </span>
               <span className="font-brand-mono text-xs text-brand-muted">
                 {String(groupItems.length).padStart(2, "0")}
               </span>

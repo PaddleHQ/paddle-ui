@@ -1,0 +1,29 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "usage-balance-overview",
+  "type": "registry:block",
+  "title": "Usage balance overview",
+  "description": "The usage balance card with a balance sources table under its actions: meters, renewal date, change plan and top up, and where each balance comes from. Includes PaddleUsageBalanceOverview, which maps Paddle usage balances and the subscription.",
+  "dependencies": [],
+  "registryDependencies": [
+    "@paddle/usage-helpers",
+    "@paddle/usage-meter",
+    "@paddle/usage-balance-card",
+    "@paddle/usage-balance-sources"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/blocks/usage-balance-overview/components/usage-balance-overview.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport type { UsageBalanceSourceData } from \"@/registry/new-york/blocks/usage-helpers/lib/usage-types\"\nimport {\n  UsageBalanceCard,\n  type UsageBalanceCardProps,\n} from \"@/registry/new-york/blocks/usage-balance-card/components/usage-balance-card\"\nimport {\n  UsageBalanceSources,\n  type UsageBalanceSourcesProps,\n} from \"@/registry/new-york/blocks/usage-balance-sources/components/usage-balance-sources\"\n\nexport type UsageBalanceOverviewProps = Omit<UsageBalanceCardProps, \"children\"> & {\n  /** Rows for the balance sources table. Hidden while the card loads or shows a message. */\n  sources?: UsageBalanceSourceData[]\n  /** Passed to `UsageBalanceSources`, e.g. `title`, `defaultOpen` or `sourceLabels`. */\n  sourcesProps?: Omit<UsageBalanceSourcesProps, \"sources\" | \"locale\">\n}\n\n/**\n * The usage balance card with a breakdown of where each balance comes from.\n *\n * @example\n * <UsageBalanceOverview\n *   balances={[{ name: \"AI credits\", unitName: \"credits\", available: 38000, planRemaining: 38000, planAllowance: 100000 }]}\n *   sources={[{ name: \"AI credits\", source: \"plan\", remaining: 38000, total: 100000, renewsAt: \"2026-11-01T00:00:00Z\" }]}\n *   renewsAt=\"2026-11-01T00:00:00Z\"\n *   onChangePlan={() => openEmbed(\"change-plan\")}\n *   onTopUp={() => openEmbed(\"top-up\")}\n * />\n */\nexport function UsageBalanceOverview({\n  sources,\n  sourcesProps,\n  ...cardProps\n}: UsageBalanceOverviewProps) {\n  const { balances, message, locale } = cardProps\n  // Only once the meters are showing; the card's own skeleton covers loading.\n  const showSources =\n    message === undefined && balances !== undefined && balances.length > 0 && !!sources?.length\n\n  return (\n    <UsageBalanceCard {...cardProps}>\n      {showSources && <UsageBalanceSources sources={sources} locale={locale} {...sourcesProps} />}\n    </UsageBalanceCard>\n  )\n}\n",
+      "type": "registry:component"
+    },
+    {
+      "path": "registry/new-york/blocks/usage-balance-overview/components/paddle-usage-balance-overview.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { getUsageRenewalDate } from \"@/registry/new-york/blocks/usage-helpers/lib/usage-dates\"\nimport type {\n  PaddleUsageBalance,\n  PaddleUsageBalanceUnit,\n} from \"@/registry/new-york/blocks/usage-helpers/lib/usage-types\"\nimport { mapUsageBalanceToMeterData } from \"@/registry/new-york/blocks/usage-meter/lib/usage-meter-utils\"\nimport { mapUsageBalanceToSources } from \"@/registry/new-york/blocks/usage-balance-sources/lib/usage-balance-sources-utils\"\nimport { UsageBalanceOverview, type UsageBalanceOverviewProps } from \"./usage-balance-overview\"\n\ntype SubscriptionInput = Parameters<typeof getUsageRenewalDate>[0]\n\nexport type PaddleUsageBalanceOverviewProps = {\n  /**\n   * Each balance with its unit. Fetch on your server:\n   * `paddle.usageBalances.list({ customerId })`, then\n   * `paddle.usageBalanceUnits.get(usageBalance.usageBalanceUnitId)` for each.\n   * Paddle doesn't return when top-ups expire, so add `topUpExpiresAt` from your own records.\n   * `undefined` renders the loading state.\n   */\n  usageBalances?: {\n    usageBalance: PaddleUsageBalance\n    usageBalanceUnit?: PaddleUsageBalanceUnit | null\n    topUpExpiresAt?: string | null\n  }[]\n  /** The customer's subscription, for when the plan allowance renews. */\n  subscription?: SubscriptionInput | null\n} & Omit<UsageBalanceOverviewProps, \"balances\" | \"sources\" | \"renewsAt\">\n\n/**\n * Paddle-aware wrapper for `UsageBalanceOverview`.\n *\n * @example\n * <PaddleUsageBalanceOverview\n *   usageBalances={[{ usageBalance: balance, usageBalanceUnit: unit }]}\n *   subscription={subscription}\n *   onTopUp={() => openEmbed(\"top-up\")}\n * />\n */\nexport function PaddleUsageBalanceOverview({\n  usageBalances,\n  subscription,\n  ...uiProps\n}: PaddleUsageBalanceOverviewProps) {\n  const renewsAt = subscription ? getUsageRenewalDate(subscription) : undefined\n  const balances = usageBalances?.map(({ usageBalance, usageBalanceUnit }) =>\n    mapUsageBalanceToMeterData(usageBalance, usageBalanceUnit)\n  )\n  const sources = usageBalances?.flatMap(({ usageBalance, usageBalanceUnit, topUpExpiresAt }) =>\n    mapUsageBalanceToSources(usageBalance, usageBalanceUnit, { renewsAt, topUpExpiresAt })\n  )\n  return (\n    <UsageBalanceOverview balances={balances} sources={sources} renewsAt={renewsAt} {...uiProps} />\n  )\n}\n",
+      "type": "registry:component"
+    }
+  ],
+  "categories": [
+    "usage-based-billing"
+  ]
+}

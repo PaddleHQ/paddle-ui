@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "usage-notification",
+  "type": "registry:component",
+  "title": "Usage notification",
+  "description": "Notification that a usage balance is running low, with a progress bar, remaining amount, and optional top-up and upgrade actions. Fixed bottom-left, bottom-right, or inline. Includes PaddleUsageNotification, which maps a Paddle usage balance and shows nothing below the thresholds.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "@paddle/usage-helpers",
+    "card",
+    "button",
+    "progress"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/blocks/usage-notification/components/usage-notification.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { XIcon } from \"lucide-react\"\nimport { Card, CardContent, CardHeader, CardTitle, CardAction } from \"@/registry/new-york/ui/card\"\nimport { Button } from \"@/registry/new-york/ui/button\"\nimport { Progress } from \"@/registry/new-york/ui/progress\"\nimport { cn } from \"@/lib/utils\"\nimport type { UsageNotificationData } from \"@/registry/new-york/blocks/usage-helpers/lib/usage-types\"\nimport { formatUsageCount } from \"@/registry/new-york/blocks/usage-helpers/lib/usage-format\"\n\nexport type UsageNotificationPlacement = \"bottom-left\" | \"bottom-right\" | \"inline\"\n\nexport type UsageNotificationProps = {\n  notification: UsageNotificationData\n  placement?: UsageNotificationPlacement\n  onDismiss?: () => void\n  onTopUp?: () => void\n  onUpgrade?: () => void\n  topUpLabel?: string\n  upgradeLabel?: string\n  className?: string\n}\n\nconst PLACEMENT: Record<UsageNotificationPlacement, string> = {\n  \"bottom-left\": \"fixed bottom-4 left-4 z-50 animate-in fade-in slide-in-from-bottom-2\",\n  \"bottom-right\": \"fixed bottom-4 right-4 z-50 animate-in fade-in slide-in-from-bottom-2\",\n  inline: \"\",\n}\n\n/** \"You've used 95% of your credits\" with top-up and upgrade actions. */\nexport function UsageNotification({\n  notification: n,\n  placement = \"bottom-left\",\n  onDismiss,\n  onTopUp,\n  onUpgrade,\n  topUpLabel = \"Top up credits\",\n  upgradeLabel = \"Upgrade plan\",\n  className,\n}: UsageNotificationProps) {\n  const percent = Math.floor(n.usedPercent)\n  const critical = n.level === \"critical\"\n  return (\n    <Card\n      role={critical ? \"alert\" : \"status\"}\n      className={cn(\n        \"w-[min(360px,calc(100vw-2rem))] gap-3 py-4 shadow-lg\",\n        PLACEMENT[placement],\n        className\n      )}\n    >\n      <CardHeader className=\"px-4\">\n        <CardTitle className=\"text-sm\">{n.title ?? \"Usage notification\"}</CardTitle>\n        {onDismiss && (\n          <CardAction>\n            <Button\n              variant=\"ghost\"\n              size=\"icon\"\n              className=\"-mt-1.5 -mr-2 size-7\"\n              onClick={onDismiss}\n              aria-label=\"Dismiss\"\n            >\n              <XIcon />\n            </Button>\n          </CardAction>\n        )}\n      </CardHeader>\n      <CardContent className=\"grid gap-2.5 px-4 text-sm\">\n        <p>\n          {n.message ??\n            (percent >= 100 ? (\n              <>You&apos;ve used all of your {n.unitName}</>\n            ) : (\n              <>\n                You&apos;ve used{\" \"}\n                <strong className={critical ? \"text-destructive\" : \"text-warning-foreground\"}>\n                  {percent}%\n                </strong>{\" \"}\n                of your {n.unitName}\n              </>\n            ))}\n        </p>\n        <Progress\n          value={Math.min(100, n.usedPercent)}\n          aria-label=\"Usage\"\n          className={cn(\n            \"h-1.5 bg-muted\",\n            critical\n              ? \"[&_[data-slot=progress-indicator]]:bg-destructive\"\n              : \"[&_[data-slot=progress-indicator]]:bg-warning\"\n          )}\n        />\n        <p className=\"text-muted-foreground text-xs\">\n          {formatUsageCount(n.remaining)} {n.unitName} remaining of {formatUsageCount(n.allowance)}\n        </p>\n        {(onTopUp || onUpgrade) && (\n          <div className=\"mt-1.5 grid grid-cols-2 gap-2\">\n            {onTopUp && <Button onClick={onTopUp}>{topUpLabel}</Button>}\n            {onUpgrade && (\n              <Button variant=\"outline\" onClick={onUpgrade}>\n                {upgradeLabel}\n              </Button>\n            )}\n          </div>\n        )}\n      </CardContent>\n    </Card>\n  )\n}\n",
+      "type": "registry:component"
+    },
+    {
+      "path": "registry/new-york/blocks/usage-notification/components/paddle-usage-notification.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { mapUsageBalanceToNotificationData } from \"@/registry/new-york/blocks/usage-notification/lib/usage-notification-utils\"\nimport type {\n  PaddleUsageBalance,\n  PaddleUsageBalanceUnit,\n} from \"@/registry/new-york/blocks/usage-helpers/lib/usage-types\"\nimport { UsageNotification, type UsageNotificationProps } from \"./usage-notification\"\n\nexport type PaddleUsageNotificationProps = {\n  usageBalance: PaddleUsageBalance\n  usageBalanceUnit?: PaddleUsageBalanceUnit | null\n  /** Used-percent thresholds that show the notification. Defaults to 80, 95 and 100. */\n  thresholds?: readonly number[]\n} & Omit<UsageNotificationProps, \"notification\">\n\n/**\n * Paddle-aware wrapper for `UsageNotification`.\n *\n * Accepts a usage balance entity (from `GET /customers/{customer_id}/usage-balances`),\n * works out whether it has crossed a threshold, and renders the notification —\n * or nothing if it hasn't.\n *\n * Display-only props (`onTopUp`, `onUpgrade`, `onDismiss`, `placement`, etc.)\n * are passed through. Track dismissals yourself by notification id.\n *\n * @example\n * <PaddleUsageNotification\n *   usageBalance={balance}\n *   usageBalanceUnit={unit}\n *   onTopUp={() => openTopUp()}\n * />\n */\nexport function PaddleUsageNotification({\n  usageBalance,\n  usageBalanceUnit,\n  thresholds,\n  ...uiProps\n}: PaddleUsageNotificationProps) {\n  const data = mapUsageBalanceToNotificationData(usageBalance, usageBalanceUnit, thresholds)\n  if (!data) return null\n  return <UsageNotification notification={data} {...uiProps} />\n}\n",
+      "type": "registry:component"
+    },
+    {
+      "path": "registry/new-york/blocks/usage-notification/lib/usage-notification-utils.ts",
+      "content": "import type {\n  PaddleUsageBalance,\n  PaddleUsageBalanceUnit,\n  UsageNotificationData,\n} from \"@/registry/new-york/blocks/usage-helpers/lib/usage-types\"\nimport { parseUsageAmount } from \"@/registry/new-york/blocks/usage-helpers/lib/usage-format\"\n\nexport const DEFAULT_USAGE_THRESHOLDS = [80, 95, 100]\n\n/**\n * The notification for the highest used-percent threshold this balance has\n * crossed, or `null` if it's below all of them.\n */\nexport function mapUsageBalanceToNotificationData(\n  usageBalance: PaddleUsageBalance,\n  usageBalanceUnit?: PaddleUsageBalanceUnit | null,\n  thresholds: readonly number[] = DEFAULT_USAGE_THRESHOLDS\n): UsageNotificationData | null {\n  const used = parseUsageAmount(usageBalance.balance.used.total)\n  const remaining = parseUsageAmount(usageBalance.balance.remaining.total)\n  const overage = parseUsageAmount(usageBalance.balance.overage.total)\n  const allowance = used + remaining\n  const usedPercent =\n    allowance > 0 ? Math.min(100, (used / allowance) * 100) : overage > 0 ? 100 : 0\n\n  const crossed = thresholds.filter((t) => usedPercent >= t)\n  if (!crossed.length) return null\n\n  return {\n    id: `${usageBalance.id}:${Math.max(...crossed)}`,\n    level: usedPercent >= 100 || overage > 0 ? \"critical\" : \"warning\",\n    usageBalanceId: usageBalance.id,\n    usageBalanceUnitId: usageBalance.usageBalanceUnitId,\n    usedPercent,\n    used,\n    remaining,\n    allowance,\n    unitName: usageBalanceUnit?.unitName ?? \"units\",\n  }\n}\n",
+      "type": "registry:lib"
+    }
+  ],
+  "cssVars": {
+    "light": {
+      "warning": "oklch(0.769 0.163 70)",
+      "warning-foreground": "oklch(0.286 0.066 53)"
+    },
+    "dark": {
+      "warning": "oklch(0.437 0.096 54)",
+      "warning-foreground": "oklch(0.94 0.034 82)"
+    }
+  },
+  "docs": "PaddleUsageNotification shows the highest threshold the balance has crossed (default 80, 95 and 100 percent used) and nothing below them. It's stateless: track dismissals yourself by notification id (stable per balance and threshold), so a dismissed notification stays hidden until the next threshold. Render it once, near the root of the layout.",
+  "categories": [
+    "usage-based-billing"
+  ]
+}
