@@ -10,6 +10,16 @@ import {
 
 export const DEFAULT_USAGE_THRESHOLDS = [80, 95, 100]
 
+export type UsageNotificationOptions = {
+  /** Used-percent thresholds that show the notification. Defaults to 80, 95 and 100. */
+  thresholds?: readonly number[]
+  /**
+   * Start of the subscription's current billing period, `subscription.currentBillingPeriod.startsAt`.
+   * Part of the id, so a notification dismissed last period shows again this period.
+   */
+  periodStartsAt?: string | null
+}
+
 /**
  * The notification for the highest threshold of the plan's allowance this balance has
  * crossed, or `null` if it's below all of them. Measured against the plan, like the meter,
@@ -18,7 +28,7 @@ export const DEFAULT_USAGE_THRESHOLDS = [80, 95, 100]
 export function mapUsageBalanceToNotificationData(
   usageBalance: PaddleUsageBalance,
   usageBalanceUnit?: PaddleUsageBalanceUnit | null,
-  thresholds: readonly number[] = DEFAULT_USAGE_THRESHOLDS
+  { thresholds = DEFAULT_USAGE_THRESHOLDS, periodStartsAt }: UsageNotificationOptions = {}
 ): UsageNotificationData | null {
   const {
     planUsed: used,
@@ -33,7 +43,7 @@ export function mapUsageBalanceToNotificationData(
   if (!crossed.length) return null
 
   return {
-    id: `${usageBalance.id}:${Math.max(...crossed)}`,
+    id: [usageBalance.id, periodStartsAt, Math.max(...crossed)].filter(Boolean).join(":"),
     level: usedPercent >= 100 || overage > 0 ? "critical" : "warning",
     usageBalanceId: usageBalance.id,
     usageBalanceUnitId: usageBalance.usageBalanceUnitId,

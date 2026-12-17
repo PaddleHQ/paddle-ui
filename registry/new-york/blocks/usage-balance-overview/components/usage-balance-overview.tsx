@@ -26,8 +26,8 @@ export type UsageBalanceOverviewProps = Omit<UsageBalanceCardProps, "children"> 
  *   balances={[{ name: "AI credits", unitName: "credits", available: 38000, planRemaining: 38000, planAllowance: 100000 }]}
  *   sources={[{ name: "AI credits", source: "plan", remaining: 38000, total: 100000, renewsAt: "2026-11-01T00:00:00Z" }]}
  *   renewsAt="2026-11-01T00:00:00Z"
- *   onChangePlan={() => openEmbed("change-plan")}
- *   onTopUp={() => openEmbed("top-up")}
+ *   onChangePlan={handleChangePlan}
+ *   onTopUp={handleTopUp}
  * />
  */
 export function UsageBalanceOverview({

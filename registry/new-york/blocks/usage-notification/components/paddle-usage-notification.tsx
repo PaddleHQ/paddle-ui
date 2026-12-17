@@ -13,6 +13,8 @@ export type PaddleUsageNotificationProps = {
   usageBalanceUnit?: PaddleUsageBalanceUnit | null
   /** Used-percent thresholds that show the notification. Defaults to 80, 95 and 100. */
   thresholds?: readonly number[]
+  /** The subscription funding this balance. Its billing period goes in the notification id. */
+  subscription?: { currentBillingPeriod?: { startsAt: string } | null } | null
 } & Omit<UsageNotificationProps, "notification">
 
 /**
@@ -29,16 +31,21 @@ export type PaddleUsageNotificationProps = {
  * <PaddleUsageNotification
  *   usageBalance={balance}
  *   usageBalanceUnit={unit}
- *   onTopUp={() => openTopUp()}
+ *   subscription={subscription}
+ *   onTopUp={handleTopUp}
  * />
  */
 export function PaddleUsageNotification({
   usageBalance,
   usageBalanceUnit,
   thresholds,
+  subscription,
   ...uiProps
 }: PaddleUsageNotificationProps) {
-  const data = mapUsageBalanceToNotificationData(usageBalance, usageBalanceUnit, thresholds)
+  const data = mapUsageBalanceToNotificationData(usageBalance, usageBalanceUnit, {
+    thresholds,
+    periodStartsAt: subscription?.currentBillingPeriod?.startsAt,
+  })
   if (!data) return null
   return <UsageNotification notification={data} {...uiProps} />
 }

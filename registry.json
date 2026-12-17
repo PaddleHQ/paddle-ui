@@ -444,7 +444,7 @@
           "warning-foreground": "oklch(0.94 0.034 82)"
         }
       },
-      "docs": "Fetch usage balances on your server with paddle.usageBalances.list(customerId) and each unit with paddle.usageBalanceUnits.get(). Needs an API key with usage_balance.read, so never call it from the browser. 'Available' is remaining.total, which includes top-ups; the bar and 'left in plan' use the subscription parts.",
+      "docs": "Usage-based billing is in early access: ask Paddle to switch it on for your account. Fetch usage balances on your server with paddle.usageBalances.list(customerId) and each unit with paddle.usageBalanceUnits.get(). Needs an API key with usage_balance.read and usage_balance_unit.read, so never call it from the browser. 'Available' is remaining.total, which includes top-ups; the bar and 'left in plan' use the subscription parts. Plan figures add up every live subscription grant, so they include credit rolled over from earlier periods, and every subscription that funds the balance. The renewal date comes from the one subscription you pass in.",
       "files": [
         {
           "path": "registry/new-york/blocks/usage-meter/components/usage-meter.tsx",
@@ -474,7 +474,7 @@
         "button",
         "skeleton"
       ],
-      "docs": "Wire onTopUp and onChangePlan to Paddle's billing embed, e.g. openEmbed('top-up') from @paddle/usage-billing-react, and pass topUpPending while it opens. The renewal date is the end of the subscription's current billing period.",
+      "docs": "Usage-based billing is in early access: ask Paddle to switch it on for your account. Wire onTopUp and onChangePlan to your own handlers, for example opening Paddle Checkout for a top-up price, and pass topUpPending while it opens. Plan figures add up every live subscription grant, so they include credit rolled over from earlier periods, and every subscription that funds the balance. The renewal date is the end of the current billing period of the one subscription you pass in.",
       "files": [
         {
           "path": "registry/new-york/blocks/usage-balance-card/components/usage-balance-card.tsx",
@@ -494,6 +494,7 @@
       "categories": ["usage-based-billing"],
       "dependencies": ["lucide-react"],
       "registryDependencies": ["@paddle/usage-helpers", "table", "collapsible", "skeleton"],
+      "docs": "Usage-based billing is in early access: ask Paddle to switch it on for your account. Fetch usage balances on your server with paddle.usageBalances.list(customerId) and each unit with paddle.usageBalanceUnits.get(). Needs an API key with usage_balance.read and usage_balance_unit.read, so never call it from the browser. Top-ups always expire, but the Node SDK doesn't return when yet: pass topUpExpiresAt from GET /customers/{customer_id}/usage-balances/{usage_balance_id}/grants, or from your own records. Plan figures add up every live subscription grant, so they include credit rolled over from earlier periods, and every subscription that funds the balance. The renewal date comes from the one subscription you pass in.",
       "files": [
         {
           "path": "registry/new-york/blocks/usage-balance-sources/components/usage-balance-sources.tsx",
@@ -522,6 +523,7 @@
         "@paddle/usage-balance-card",
         "@paddle/usage-balance-sources"
       ],
+      "docs": "Usage-based billing is in early access: ask Paddle to switch it on for your account. Fetch usage balances on your server with paddle.usageBalances.list(customerId) and each unit with paddle.usageBalanceUnits.get(). Needs an API key with usage_balance.read and usage_balance_unit.read, so never call it from the browser. Wire onTopUp and onChangePlan to your own handlers, and pass topUpExpiresAt from the usage balance grants endpoint or your own records. Plan figures add up every live subscription grant, so they include credit rolled over from earlier periods, and every subscription that funds the balance. The renewal date comes from the one subscription you pass in.",
       "files": [
         {
           "path": "registry/new-york/blocks/usage-balance-overview/components/usage-balance-overview.tsx",
@@ -551,7 +553,7 @@
           "warning-foreground": "oklch(0.94 0.034 82)"
         }
       },
-      "docs": "PaddleUsageNotification shows the highest threshold the balance has crossed (default 80, 95 and 100 percent used) and nothing below them. It's stateless: track dismissals yourself by notification id (stable per balance and threshold), so a dismissed notification stays hidden until the next threshold. Render it once, near the root of the layout.",
+      "docs": "Usage-based billing is in early access: ask Paddle to switch it on for your account. PaddleUsageNotification shows the highest threshold the balance has crossed (default 80, 95 and 100 percent used) and nothing below them. It's stateless: track dismissals yourself by notification id. Pass subscription so the id includes the billing period; a dismissed notification then stays hidden until the next threshold or the next period. Render it once, near the root of the layout.",
       "files": [
         {
           "path": "registry/new-york/blocks/usage-notification/components/usage-notification.tsx",

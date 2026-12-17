@@ -58,8 +58,8 @@ export type UsageBalanceCardProps = {
  * <UsageBalanceCard
  *   balances={[{ name: "AI credits", unitName: "credits", available: 38000, planRemaining: 38000, planAllowance: 100000 }]}
  *   renewsAt="2026-11-01T00:00:00Z"
- *   onChangePlan={() => openEmbed("change-plan")}
- *   onTopUp={() => openEmbed("top-up")}
+ *   onChangePlan={handleChangePlan}
+ *   onTopUp={handleTopUp}
  * />
  */
 export function UsageBalanceCard({

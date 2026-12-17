@@ -49,6 +49,9 @@ export type PlanUsage = {
 /**
  * The plan's share of a Paddle usage balance. Every usage component reads the balance
  * through this, so the meter, table and notification agree.
+ *
+ * The subscription parts add up every live subscription grant, so they include credit
+ * rolled over from earlier periods. Only the grants endpoint can separate this period's.
  */
 export function readPlanUsage(usageBalance: PaddleUsageBalance): PlanUsage {
   const { used, remaining } = usageBalance.balance

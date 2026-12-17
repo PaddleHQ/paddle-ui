@@ -8,7 +8,7 @@ import { readPlanUsage } from "@/registry/new-york/blocks/usage-helpers/lib/usag
 export type UsageBalanceSourceDates = {
   /** When the plan allowance resets. Use `getUsageRenewalDate(subscription)`. */
   renewsAt?: string | null
-  /** When top-ups expire. Paddle doesn't return this, so pass it from your own records. */
+  /** When top-ups expire. The Node SDK doesn't return this yet: read it from the usage balance grants endpoint, or from your own records. */
   topUpExpiresAt?: string | null
 }
 

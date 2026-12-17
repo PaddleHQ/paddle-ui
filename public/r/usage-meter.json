@@ -39,7 +39,7 @@
       "warning-foreground": "oklch(0.94 0.034 82)"
     }
   },
-  "docs": "Fetch usage balances on your server with paddle.usageBalances.list(customerId) and each unit with paddle.usageBalanceUnits.get(). Needs an API key with usage_balance.read, so never call it from the browser. 'Available' is remaining.total, which includes top-ups; the bar and 'left in plan' use the subscription parts.",
+  "docs": "Usage-based billing is in early access: ask Paddle to switch it on for your account. Fetch usage balances on your server with paddle.usageBalances.list(customerId) and each unit with paddle.usageBalanceUnits.get(). Needs an API key with usage_balance.read and usage_balance_unit.read, so never call it from the browser. 'Available' is remaining.total, which includes top-ups; the bar and 'left in plan' use the subscription parts. Plan figures add up every live subscription grant, so they include credit rolled over from earlier periods, and every subscription that funds the balance. The renewal date comes from the one subscription you pass in.",
   "categories": [
     "usage-based-billing"
   ]

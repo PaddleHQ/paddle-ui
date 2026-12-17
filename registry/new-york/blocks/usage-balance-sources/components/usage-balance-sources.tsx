@@ -38,8 +38,8 @@ export type UsageBalanceSourcesProps = {
   onOpenChange?: (open: boolean) => void
   /** Label for each source. */
   sourceLabels?: Partial<Record<UsageBalanceSourceKind, string>>
-  /** Shown for a top-up with no `expiresAt`. */
-  noExpiryLabel?: string
+  /** Shown for a top-up with no `expiresAt`. Top-ups always expire, so this means the date wasn't passed. */
+  unknownExpiryLabel?: string
   /** Shown for a plan allowance with no `renewsAt`, e.g. when the subscription won't renew. */
   noRenewalLabel?: string
   /** BCP 47 locale for numbers and dates. Defaults to "en-US" so server and client match. */
@@ -72,7 +72,7 @@ export function UsageBalanceSources({
   open,
   onOpenChange,
   sourceLabels,
-  noExpiryLabel = "Doesn't expire",
+  unknownExpiryLabel = "Expiry unknown",
   noRenewalLabel = "Doesn't renew",
   locale,
   className,
@@ -139,7 +139,7 @@ export function UsageBalanceSources({
                           ? formatExpiry(row.expiresAt, locale)
                           : row.source === "plan"
                             ? noRenewalLabel
-                            : noExpiryLabel}
+                            : unknownExpiryLabel}
                     </TableCell>
                   </TableRow>
                 ))}

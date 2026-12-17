@@ -24,6 +24,13 @@ describe("mapUsageBalanceToNotificationData", () => {
     })
   })
 
+  it("includes the billing period in the id, so a dismissal resets each period", () => {
+    const data = mapUsageBalanceToNotificationData(balance(["96", "96"], ["4", "4"]), unit, {
+      periodStartsAt: "2026-10-01T00:00:00Z",
+    })
+    expect(data?.id).toBe("ubl_01:2026-10-01T00:00:00Z:95")
+  })
+
   it("is null below every threshold", () => {
     expect(mapUsageBalanceToNotificationData(balance(["50", "50"], ["50", "50"]), unit)).toBeNull()
   })

@@ -32,7 +32,7 @@ export type PaddleUsageBalanceCardProps = {
  * <PaddleUsageBalanceCard
  *   usageBalances={[{ usageBalance: balance, usageBalanceUnit: unit }]}
  *   subscription={subscription}
- *   onTopUp={() => openEmbed("top-up")}
+ *   onTopUp={handleTopUp}
  * />
  */
 export function PaddleUsageBalanceCard({

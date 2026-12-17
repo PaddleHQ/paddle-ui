@@ -36,8 +36,8 @@ export type UsageBalanceSourceData = {
   /** When this part resets. Set for the plan allowance. */
   renewsAt?: string | null
   /**
-   * When this part expires. Paddle doesn't return this for top-ups, so pass it from your own
-   * records. A top-up without either date shows as not expiring.
+   * When this part expires. Top-ups always expire, but the Node SDK doesn't return when yet:
+   * read it from the usage balance grants endpoint, or from your own records.
    */
   expiresAt?: string | null
 }
@@ -45,7 +45,10 @@ export type UsageBalanceSourceData = {
 export type UsageNotificationLevel = "warning" | "critical"
 
 export type UsageNotificationData = {
-  /** Stable per balance and threshold, so a dismissal holds until the next threshold is crossed. */
+  /**
+   * Stable per balance, billing period and threshold, so a dismissal holds until the next
+   * threshold is crossed or the period renews.
+   */
   id: string
   level: UsageNotificationLevel
   usageBalanceId: string

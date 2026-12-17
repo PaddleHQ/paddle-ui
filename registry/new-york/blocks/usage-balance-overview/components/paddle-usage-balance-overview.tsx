@@ -17,7 +17,8 @@ export type PaddleUsageBalanceOverviewProps = {
    * Each balance with its unit. Fetch on your server:
    * `paddle.usageBalances.list(customerId)`, then
    * `paddle.usageBalanceUnits.get(usageBalance.usageBalanceUnitId)` for each.
-   * Paddle doesn't return when top-ups expire, so add `topUpExpiresAt` from your own records.
+   * The Node SDK doesn't return top-up expiry yet: pass the earliest top-up grant's `expires_at` from
+   * `GET /customers/{customer_id}/usage-balances/{usage_balance_id}/grants`, or from your own records.
    * `undefined` renders the loading state.
    */
   usageBalances?: {
@@ -36,7 +37,7 @@ export type PaddleUsageBalanceOverviewProps = {
  * <PaddleUsageBalanceOverview
  *   usageBalances={[{ usageBalance: balance, usageBalanceUnit: unit }]}
  *   subscription={subscription}
- *   onTopUp={() => openEmbed("top-up")}
+ *   onTopUp={handleTopUp}
  * />
  */
 export function PaddleUsageBalanceOverview({
