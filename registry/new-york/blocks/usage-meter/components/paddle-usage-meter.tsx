@@ -9,7 +9,7 @@ import type {
 import { UsageMeter, type UsageMeterProps } from "./usage-meter"
 
 export type PaddleUsageMeterProps = {
-  /** From `paddle.usageBalances.list({ customerId })` */
+  /** From `paddle.usageBalances.list(customerId)` */
   usageBalance: PaddleUsageBalance
   /** From `paddle.usageBalanceUnits.get(usageBalance.usageBalanceUnitId)`, for the name and unit label. */
   usageBalanceUnit?: PaddleUsageBalanceUnit | null

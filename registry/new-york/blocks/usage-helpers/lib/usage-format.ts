@@ -1,4 +1,7 @@
-import type { UsageTone } from "@/registry/new-york/blocks/usage-helpers/lib/usage-types"
+import type {
+  PaddleUsageBalance,
+  UsageTone,
+} from "@/registry/new-york/blocks/usage-helpers/lib/usage-types"
 
 /**
  * Formats a usage quantity. Usage is a count, not money, so there's no currency.
@@ -28,4 +31,33 @@ export function usageTone(used: number, allowance: number): UsageTone {
   if (allowance <= 0) return "default"
   const percent = usagePercent(used, allowance)
   return percent >= 100 ? "critical" : percent >= 80 ? "warning" : "default"
+}
+
+/** Whole percent for display. Rounds down, so it never reads 100% while some is left. */
+export function wholeUsagePercent(percent: number): number {
+  return Math.floor(percent)
+}
+
+export type PlanUsage = {
+  /** Everything the customer can still use, including top-ups. */
+  available: number
+  planUsed: number
+  planRemaining: number
+  planAllowance: number
+}
+
+/**
+ * The plan's share of a Paddle usage balance. Every usage component reads the balance
+ * through this, so the meter, table and notification agree.
+ */
+export function readPlanUsage(usageBalance: PaddleUsageBalance): PlanUsage {
+  const { used, remaining } = usageBalance.balance
+  const planUsed = parseUsageAmount(used.subscription)
+  const planRemaining = parseUsageAmount(remaining.subscription)
+  return {
+    available: parseUsageAmount(remaining.total),
+    planUsed,
+    planRemaining,
+    planAllowance: planUsed + planRemaining,
+  }
 }

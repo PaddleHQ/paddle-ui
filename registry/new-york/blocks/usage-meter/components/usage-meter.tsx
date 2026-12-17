@@ -12,6 +12,7 @@ import {
   formatUsageCount,
   usagePercent,
   usageTone,
+  wholeUsagePercent,
 } from "@/registry/new-york/blocks/usage-helpers/lib/usage-format"
 
 const TONE_INDICATOR: Record<UsageTone, string> = {
@@ -75,7 +76,7 @@ export function UsageMeter({ usage, locale, className }: UsageMeterProps) {
         <div className="font-semibold">{name}</div>
         {hasPlan && (
           <div className="text-sm text-muted-foreground tabular-nums">
-            {Math.round(usagePercent(planUsed, planAllowance))}% of plan used
+            {wholeUsagePercent(usagePercent(planUsed, planAllowance))}% of plan used
           </div>
         )}
       </div>

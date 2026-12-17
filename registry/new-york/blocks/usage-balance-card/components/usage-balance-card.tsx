@@ -38,9 +38,11 @@ export type UsageBalanceCardProps = {
    * a dialog it opens can return focus to it.
    */
   topUpPending?: boolean
+  /** Shown for `balances={[]}`. The actions stay, so a new customer can still buy. */
   emptyMessage?: React.ReactNode
-  /** Replaces the meters, e.g. when the balances couldn't be loaded. */
+  /** Replaces the meters and actions, e.g. when the balances couldn't be loaded. */
   message?: React.ReactNode
+  /** Shows a "Retry" button next to `message`. */
   onRetry?: () => void
   /** BCP 47 locale for numbers and dates. Defaults to "en-US" so server and client match. */
   locale?: string
@@ -78,10 +80,12 @@ export function UsageBalanceCard({
   children,
   className,
 }: UsageBalanceCardProps) {
-  const loading = balances === undefined && message === undefined
-  const shownMessage = message ?? (balances?.length === 0 ? emptyMessage : undefined)
+  // `false` and `null` too, so `message={error && "…"}` works.
+  const hasMessage = message != null && message !== false
+  const loading = balances === undefined && !hasMessage
+  const empty = !hasMessage && balances?.length === 0
   // Actions stay visible while loading, so the card doesn't jump when balances arrive.
-  const hasActions = shownMessage === undefined && (onChangePlan || onTopUp)
+  const hasActions = !hasMessage && (onChangePlan || onTopUp)
 
   return (
     <Card className={cn("gap-6", className)}>
@@ -93,7 +97,7 @@ export function UsageBalanceCard({
           renewsAt && (
             <CardDescription className="flex items-center gap-1.5">
               <ClockIcon className="size-4 shrink-0" />
-              {/* The relative day can differ between server and client around midnight. */}
+              {/* The relative day can differ between server and client around midnight UTC. */}
               <span suppressHydrationWarning>{formatRenewal(renewsAt, locale)}</span>
             </CardDescription>
           )
@@ -114,15 +118,17 @@ export function UsageBalanceCard({
       </CardHeader>
 
       <CardContent className="grid gap-3">
-        {shownMessage !== undefined ? (
+        {hasMessage ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            {shownMessage}
+            {message}
             {onRetry && (
               <Button variant="link" size="sm" className="h-auto px-0" onClick={onRetry}>
                 Retry
               </Button>
             )}
           </div>
+        ) : empty ? (
+          <div className="text-sm text-muted-foreground">{emptyMessage}</div>
         ) : loading ? (
           <Skeleton className="h-24 w-full rounded-xl" />
         ) : (

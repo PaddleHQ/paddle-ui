@@ -3,7 +3,7 @@ import type {
   PaddleUsageBalanceUnit,
   UsageBalanceSourceData,
 } from "@/registry/new-york/blocks/usage-helpers/lib/usage-types"
-import { parseUsageAmount } from "@/registry/new-york/blocks/usage-helpers/lib/usage-format"
+import { readPlanUsage } from "@/registry/new-york/blocks/usage-helpers/lib/usage-format"
 
 export type UsageBalanceSourceDates = {
   /** When the plan allowance resets. Use `getUsageRenewalDate(subscription)`. */
@@ -17,10 +17,9 @@ export type UsageBalanceSourceDates = {
  * (`remaining.subscription`) and top-ups (the rest of `remaining.total`). A source
  * with nothing in it is left out, so a balance can return zero, one, or two rows.
  *
- * Reads the plan figures the same way as `mapUsageBalanceToMeterData`, so the table
- * and the meter agree.
+ * Reads the plan figures with `readPlanUsage`, like the meter and the notification.
  *
- * @param usageBalance - From `paddle.usageBalances.list({ customerId })`
+ * @param usageBalance - From `paddle.usageBalances.list(customerId)`
  * @param usageBalanceUnit - From `paddle.usageBalanceUnits.get(usageBalance.usageBalanceUnitId)`
  *
  * @example
@@ -33,11 +32,8 @@ export function mapUsageBalanceToSources(
   usageBalanceUnit?: PaddleUsageBalanceUnit | null,
   { renewsAt, topUpExpiresAt }: UsageBalanceSourceDates = {}
 ): UsageBalanceSourceData[] {
-  const { used, remaining } = usageBalance.balance
   const name = usageBalanceUnit?.name ?? "Usage"
-  const available = parseUsageAmount(remaining.total)
-  const planRemaining = parseUsageAmount(remaining.subscription ?? remaining.total)
-  const planAllowance = parseUsageAmount(used.subscription ?? used.total) + planRemaining
+  const { available, planRemaining, planAllowance } = readPlanUsage(usageBalance)
   const topUpRemaining = Math.max(0, available - planRemaining)
 
   const sources: UsageBalanceSourceData[] = []

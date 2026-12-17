@@ -408,7 +408,7 @@
       "title": "Usage helpers",
       "description": "Shared display types, Paddle usage balance input types, and quantity formatting for the usage-based billing components. No SDK dependency.",
       "dependencies": [],
-      "registryDependencies": ["@paddle/paddle-helpers"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "registry/new-york/blocks/usage-helpers/lib/usage-types.ts",
@@ -444,7 +444,7 @@
           "warning-foreground": "oklch(0.94 0.034 82)"
         }
       },
-      "docs": "Fetch usage balances on your server with paddle.usageBalances.list({ customerId }) and each unit with paddle.usageBalanceUnits.get(). Needs an API key with usage_balance.read, so never call it from the browser. 'Available' is remaining.total, which includes top-ups; the bar and 'left in plan' use the subscription parts.",
+      "docs": "Fetch usage balances on your server with paddle.usageBalances.list(customerId) and each unit with paddle.usageBalanceUnits.get(). Needs an API key with usage_balance.read, so never call it from the browser. 'Available' is remaining.total, which includes top-ups; the bar and 'left in plan' use the subscription parts.",
       "files": [
         {
           "path": "registry/new-york/blocks/usage-meter/components/usage-meter.tsx",

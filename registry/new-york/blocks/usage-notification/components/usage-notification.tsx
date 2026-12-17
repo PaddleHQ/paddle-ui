@@ -7,7 +7,10 @@ import { Button } from "@/registry/new-york/ui/button"
 import { Progress } from "@/registry/new-york/ui/progress"
 import { cn } from "@/lib/utils"
 import type { UsageNotificationData } from "@/registry/new-york/blocks/usage-helpers/lib/usage-types"
-import { formatUsageCount } from "@/registry/new-york/blocks/usage-helpers/lib/usage-format"
+import {
+  formatUsageCount,
+  wholeUsagePercent,
+} from "@/registry/new-york/blocks/usage-helpers/lib/usage-format"
 
 export type UsageNotificationPlacement = "bottom-left" | "bottom-right" | "inline"
 
@@ -28,7 +31,7 @@ const PLACEMENT: Record<UsageNotificationPlacement, string> = {
   inline: "",
 }
 
-/** "You've used 95% of your credits" with top-up and upgrade actions. */
+/** "You've used 95% of your plan's credits" with top-up and upgrade actions. */
 export function UsageNotification({
   notification: n,
   placement = "bottom-left",
@@ -39,7 +42,7 @@ export function UsageNotification({
   upgradeLabel = "Upgrade plan",
   className,
 }: UsageNotificationProps) {
-  const percent = Math.floor(n.usedPercent)
+  const percent = wholeUsagePercent(n.usedPercent)
   const critical = n.level === "critical"
   return (
     <Card
@@ -70,14 +73,14 @@ export function UsageNotification({
         <p>
           {n.message ??
             (percent >= 100 ? (
-              <>You&apos;ve used all of your {n.unitName}</>
+              <>You&apos;ve used all of your plan&apos;s {n.unitName}</>
             ) : (
               <>
                 You&apos;ve used{" "}
                 <strong className={critical ? "text-destructive" : "text-warning-foreground"}>
                   {percent}%
                 </strong>{" "}
-                of your {n.unitName}
+                of your plan&apos;s {n.unitName}
               </>
             ))}
         </p>
@@ -92,7 +95,8 @@ export function UsageNotification({
           )}
         />
         <p className="text-muted-foreground text-xs">
-          {formatUsageCount(n.remaining)} {n.unitName} remaining of {formatUsageCount(n.allowance)}
+          {formatUsageCount(n.remaining)} of {formatUsageCount(n.allowance)} {n.unitName} left in
+          plan
         </p>
         {(onTopUp || onUpgrade) && (
           <div className="mt-1.5 grid grid-cols-2 gap-2">

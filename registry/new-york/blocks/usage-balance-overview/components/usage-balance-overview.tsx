@@ -37,8 +37,9 @@ export function UsageBalanceOverview({
 }: UsageBalanceOverviewProps) {
   const { balances, message, locale } = cardProps
   // Only once the meters are showing; the card's own skeleton covers loading.
+  const hasMessage = message != null && message !== false
   const showSources =
-    message === undefined && balances !== undefined && balances.length > 0 && !!sources?.length
+    !hasMessage && balances !== undefined && balances.length > 0 && !!sources?.length
 
   return (
     <UsageBalanceCard {...cardProps}>

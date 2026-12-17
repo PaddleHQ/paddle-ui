@@ -38,8 +38,10 @@ export type UsageBalanceSourcesProps = {
   onOpenChange?: (open: boolean) => void
   /** Label for each source. */
   sourceLabels?: Partial<Record<UsageBalanceSourceKind, string>>
-  /** Shown for a source with neither `renewsAt` nor `expiresAt`. */
+  /** Shown for a top-up with no `expiresAt`. */
   noExpiryLabel?: string
+  /** Shown for a plan allowance with no `renewsAt`, e.g. when the subscription won't renew. */
+  noRenewalLabel?: string
   /** BCP 47 locale for numbers and dates. Defaults to "en-US" so server and client match. */
   locale?: string
   className?: string
@@ -71,6 +73,7 @@ export function UsageBalanceSources({
   onOpenChange,
   sourceLabels,
   noExpiryLabel = "Doesn't expire",
+  noRenewalLabel = "Doesn't renew",
   locale,
   className,
 }: UsageBalanceSourcesProps) {
@@ -125,7 +128,7 @@ export function UsageBalanceSources({
                         ? `${formatUsageCount(row.remaining, locale)} of ${formatUsageCount(row.total, locale)}`
                         : formatUsageCount(row.remaining, locale)}
                     </TableCell>
-                    {/* The relative day can differ between server and client around midnight. */}
+                    {/* The relative day can differ between server and client around midnight UTC. */}
                     <TableCell
                       className="min-w-40 px-4 py-3 whitespace-normal text-muted-foreground"
                       suppressHydrationWarning
@@ -134,7 +137,9 @@ export function UsageBalanceSources({
                         ? formatRenewal(row.renewsAt, locale)
                         : row.expiresAt
                           ? formatExpiry(row.expiresAt, locale)
-                          : noExpiryLabel}
+                          : row.source === "plan"
+                            ? noRenewalLabel
+                            : noExpiryLabel}
                     </TableCell>
                   </TableRow>
                 ))}

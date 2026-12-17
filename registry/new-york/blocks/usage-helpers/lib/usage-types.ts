@@ -50,9 +50,13 @@ export type UsageNotificationData = {
   level: UsageNotificationLevel
   usageBalanceId: string
   usageBalanceUnitId: string
+  /** Percent of the plan's allowance used. Top-ups aren't counted, matching `UsageMeter`. */
   usedPercent: number
+  /** Used from the plan's allowance this period. */
   used: number
+  /** Left in the plan's allowance this period. */
   remaining: number
+  /** The plan's allowance this period. */
   allowance: number
   unitName: string
   title?: string
@@ -66,7 +70,7 @@ export type UsageNotificationData = {
 // ---
 
 /** `total` includes top-ups; `subscription` is the part that comes from the plan. */
-type PaddleUsageBalanceAmount = { total: string; subscription?: string | null }
+type PaddleUsageBalanceAmount = { total: string; subscription: string }
 
 export type PaddleUsageBalance = {
   id: string

@@ -14,7 +14,7 @@ type SubscriptionInput = Parameters<typeof getUsageRenewalDate>[0]
 export type PaddleUsageBalanceSourcesProps = {
   /**
    * Each balance with its unit. Fetch on your server:
-   * `paddle.usageBalances.list({ customerId })`, then
+   * `paddle.usageBalances.list(customerId)`, then
    * `paddle.usageBalanceUnits.get(usageBalance.usageBalanceUnitId)` for each.
    * Paddle doesn't return when top-ups expire, so add `topUpExpiresAt` from your own records.
    */
