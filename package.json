@@ -31,6 +31,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint --fix .",
     "tsc": "tsc",
+    "test": "vitest run",
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,css,md}\"",
     "format:check": "prettier --check \"**/*.{js,jsx,ts,tsx,json,css,md}\"",
     "registry:build": "shadcn build"
@@ -66,6 +67,7 @@
     "prettier": "^3.8.1",
     "tailwindcss": "^4.1.11",
     "typescript": "^5.9.2",
-    "typescript-eslint": "^8.0.0"
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^5.1.2"
   }
 }
